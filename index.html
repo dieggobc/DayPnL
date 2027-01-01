@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DayPnL</title>
+<meta name="description" content="Calendario de trading: registra tus operaciones y ve el resultado de cada día.">
+<meta name="theme-color" content="#fbe6e2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DayPnL">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+html{padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}[hidden]{display:none!important}img{max-width:100%}
+:root{color-scheme:light;--bg:#faf7f4;--card:#fff;--ink:#1d1d1f;--mut:#66666c;--line:#e6e6ea;--soft:#efeff2;--g:#1c7552;--r:#b03f3a;
+--gs:linear-gradient(155deg,#36906c,#1a6449);--rs:linear-gradient(155deg,#c65b55,#933632)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;min-height:44px;padding:0 14px;border-radius:12px;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #3b6fd4;outline-offset:2px}
+body::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none;background:radial-gradient(120% 62% at 0% 0%,#f5c4bd 0%,#f9dbd6b0 38%,#faf7f400 74%),radial-gradient(125% 66% at 100% 100%,#addcc2 0%,#cfebdbb8 40%,#faf7f400 76%),linear-gradient(160deg,#fcefec,#fbf8f3 48%,#edf7f1)}
+main{max-width:560px;margin:auto;padding-block:14px calc(96px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px}
+h1,h2,p{margin:0}
+h1{font-size:28px;line-height:1.1;letter-spacing:-.02em;font-weight:700}
+h2{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 1px 2px #0000000a,0 6px 20px #00000008}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mut{color:var(--mut);font-size:14px}
+.pos{color:var(--g)}.neg{color:var(--r)}
+.num{font-variant-numeric:tabular-nums}
+.big{font-size:38px;line-height:1.1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ico{width:44px;padding:0;background:var(--card);display:grid;place-items:center;border-radius:50%;box-shadow:0 1px 3px #00000012}
+.ico svg{width:18px;height:18px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.link{font-weight:600;font-size:14px}
+.acc{background:#fff;border-radius:22px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;box-shadow:0 1px 3px #00000012;padding:0 12px 0 14px;max-width:100%}.acc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acc svg{width:15px;height:15px;flex:none}
+.tag{font-size:13px;font-weight:500;background:var(--soft);color:var(--mut);border-radius:9px;padding:2px 8px;flex:none}
+.clr{background:#ffffffa6;border-radius:22px;font-size:14px;font-weight:600;flex:none}
+.ac{display:flex;align-items:center;border-bottom:1px solid var(--line)}.ac>button:first-child{flex:1;text-align:start;padding:10px 0;border-radius:0}.ac strong{font-weight:600;margin-inline-end:6px;overflow-wrap:anywhere}.ac .on{color:var(--g);font-weight:600}
+.lims{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.lims strong{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.brand{display:flex;align-items:center;gap:12px}.brand svg{width:52px;height:52px}.brand strong{display:block;font-size:20px;letter-spacing:-.03em}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px}
+.seg label{flex:1;position:relative;text-align:center;font-size:15px;font-weight:500}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.seg span{display:block;padding:9px 10px;border-radius:10px;line-height:1.4}
+.seg input:checked+span{background:#fff;box-shadow:0 1px 4px #0000001c;font-weight:600}
+.seg input:focus-visible+span{outline:2px solid #3b6fd4}
+.seg .w input:checked+span{background:var(--gs);color:#fff}.seg .l input:checked+span{background:var(--rs);color:#fff}
+.bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8fd0af,#2f8a66)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal b{font-size:13px;font-weight:500;color:var(--mut);text-align:center;padding-bottom:4px}
+.d{min-height:0;aspect-ratio:1/1.16;padding:6px 1px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#f7f7f9;font-size:14px;transition:transform .15s}
+.d:active{transform:scale(.95)}
+.d em{font-style:normal;font-size:12.5px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.d.we{background:none;color:var(--mut)}
+.d.today>span{font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.g1{background:linear-gradient(155deg,#f0f9f4,#cfebdb);color:#125039}.g2{background:linear-gradient(155deg,#dff3e7,#a9dabf);color:#0f4a33}.g3{background:linear-gradient(155deg,#c6e9d5,#82cba6);color:#0a3d29}
+.r1{background:linear-gradient(155deg,#fdf3f2,#f6d8d5);color:#7d2723}.r2{background:linear-gradient(155deg,#fae5e3,#efb9b4);color:#741f1b}.r3{background:linear-gradient(155deg,#f5d0cc,#e5968f);color:#5e1511}
+.z{background:linear-gradient(155deg,#f4f4f6,#dcdce2)}
+.d.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #1d1d1f}
+.d.sel.g{background:var(--gs);color:#fff;box-shadow:0 6px 14px #1a644955}.d.sel.r{background:var(--rs);color:#fff;box-shadow:0 6px 14px #93363255}
+.weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:13px}
+.weeks strong{display:block;font-size:14px}
+.yr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.yr button{padding:14px 4px;text-align:center;background:#f7f7f9;border-radius:16px;font-size:15px}.yr em{display:block;font-style:normal;font-weight:600;font-size:15px}
+.hero{border-radius:16px;padding:16px;margin-block:12px;color:#fff;background:linear-gradient(155deg,#8b8b93,#63636a)}.hero.g{background:var(--gs)}.hero.r{background:var(--rs)}
+.hero .big{font-size:32px}
+.op{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:11px 0;border-radius:0;border-bottom:1px solid var(--line)}
+.op i{flex:none;width:10px;height:34px;border-radius:6px}.op div{flex:1}.op strong{display:block;font-weight:600}
+.warn{background:linear-gradient(155deg,#fdf3f2,#f6d8d5);color:#741f1b;border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:10px}
+.pri{width:100%;background:var(--ink);color:#fff;font-weight:600;min-height:50px;border-radius:14px}
+.sec{width:100%;background:var(--soft);font-weight:600}
+textarea,input[type=text],input[type=date],input[type=time],select{width:100%;min-height:46px;border:1px solid var(--line);background:#fafafb;border-radius:12px;padding:10px 12px;font-size:16px;-webkit-appearance:none;appearance:none}
+textarea{resize:vertical;min-height:72px;display:block}
+label.f{display:block;font-size:14px;color:var(--mut)}label.f>*{color:var(--ink);margin-top:5px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+.st strong{display:block;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.h{display:grid;grid-template-columns:92px minmax(0,1fr) 88px;align-items:center;gap:10px;font-size:15px;padding:6px 0}
+.h>span:last-child{text-align:end;font-weight:600}
+.h u{display:block;position:relative;height:14px;text-decoration:none;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.h u i{position:absolute;top:0;bottom:0;border-radius:5px}
+.h .p{left:50%;background:linear-gradient(90deg,#a9dabf,#36906c)}.h .n{right:50%;background:linear-gradient(270deg,#efb9b4,#c65b55)}
+#curve{display:block;width:100%;height:190px;touch-action:pan-y}
+main>.seg{background:#ffffff8c}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 10px));width:min(320px,calc(100% - 48px));background:#ffffffe0;backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid #ffffffe0;border-radius:28px;box-shadow:0 10px 30px #1d1d1f26,0 1px 3px #1d1d1f14;display:flex;gap:2px;padding:4px}
+nav button{flex:1;border-radius:24px;min-height:46px;font-size:12px;line-height:1.15;color:var(--mut);display:grid;justify-items:center;align-content:center;gap:1px;padding:0}nav svg{width:23px;height:23px}
+nav [aria-current=page]{color:var(--ink);font-weight:600;background:#1d1d1f12}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;border-radius:24px 24px 0 0;background:#fff;color:var(--ink);overflow:auto}
+dialog::backdrop{background:#1d1d1f55}
+dialog form{display:grid;gap:14px;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){dialog{margin:auto;border-radius:24px}}
+#f-amt{font-size:32px;font-weight:700;text-align:center;min-height:68px;letter-spacing:-.02em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{background:var(--soft);font-size:14px;padding:0 13px;border-radius:22px}.chips [aria-pressed=true]{background:var(--ink);color:#fff}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}details>div{display:grid;gap:14px}
+.err{color:var(--r);font-size:14px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));background:#1d1d1f;color:#fff;border-radius:14px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:6px;font-size:15px;width:max-content;max-width:calc(100% - 32px);z-index:5}#toast button{color:#9fd8ba;font-weight:600}#toast span{padding-block:10px;padding-inline-end:10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav aria-label="Secciones">
+<button id="n-cal" data-act="tab" data-v="cal"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
+<button id="n-sta" data-act="tab" data-v="sta"><svg class="i" viewBox="0 0 24 24"><path d="M4 17l5-6 4 4 7-9"/><path d="M4 21h16"/></svg>Análisis</button>
+<button id="n-set" data-act="tab" data-v="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Ajustes</button>
+</nav>
+<dialog id="dlg" aria-labelledby="f-title"><form id="form" novalidate>
+<div class="row"><h2 id="f-title">Nueva operación</h2><button type="button" class="link" data-act="close">Cancelar</button></div>
+<div class="seg"><label class="w"><input type="radio" name="res" id="f-win" value="1"><span>Ganancia</span></label><label class="l"><input type="radio" name="res" id="f-loss" value="-1"><span>Pérdida</span></label></div>
+<label class="f">Importe neto, con comisiones ya descontadas<input type="text" id="f-amt" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+<p class="err" id="f-err" role="alert" hidden></p>
+<label class="f" id="f-accw">Cuenta<select id="f-acc"></select></label>
+<div class="two"><label class="f">Mercado<select id="f-mkt"></select></label><label class="f">Activo<input type="text" id="f-sym" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="EUR/USD"></label></div>
+<div class="chips" id="f-chips"></div>
+<div class="seg"><label><input type="radio" name="dir" id="f-long" value="Compra"><span>Compra</span></label><label><input type="radio" name="dir" id="f-short" value="Venta"><span>Venta</span></label></div>
+<div class="two"><label class="f">Día de cierre<input type="date" id="f-date"></label><label class="f">Hora de cierre<input type="time" id="f-time"></label></div>
+<details id="f-more"><summary>Más detalles (opcional)</summary><div>
+<div class="two"><label class="f">Riesgo asumido<input type="text" id="f-risk" inputmode="decimal" autocomplete="off" placeholder="Para calcular R"></label><label class="f">Estrategia<input type="text" id="f-set" maxlength="40" placeholder="Ruptura"></label></div>
+<div class="f mut">¿Cómo la ejecutaste?<div class="chips" id="f-mood" style="margin-top:6px"></div></div>
+<label class="f">Nota<textarea id="f-note" maxlength="600"></textarea></label></div></details>
+<button class="pri" id="f-save">Guardar operación</button>
+<button type="button" class="link neg" id="f-del" data-act="del">Eliminar operación</button>
+</form></dialog>
+<dialog id="adlg" aria-labelledby="a-h"><form id="alist" onsubmit="return false"><div class="row"><h2 id="a-h">Tus cuentas</h2><button type="button" class="link" data-act="aclose">Cerrar</button></div><div id="a-rows"></div><button type="button" class="pri" data-act="anew">Nueva cuenta</button></form></dialog>
+<dialog id="edlg" aria-labelledby="e-h"><form id="eform" novalidate>
+<div class="row"><h2 id="e-h">Nueva cuenta</h2><button type="button" class="link" data-act="eclose">Cancelar</button></div>
+<label class="f">Nombre<input type="text" id="e-name" maxlength="30" autocomplete="off" placeholder="Por ejemplo, Fondeo 10K"></label>
+<p class="err" id="e-err" role="alert" hidden></p>
+<div class="seg"><label><input type="radio" name="etype" id="e-Real" value="Real"><span>Real</span></label><label><input type="radio" name="etype" id="e-Fondeo" value="Fondeo"><span>Fondeo</span></label><label><input type="radio" name="etype" id="e-Demo" value="Demo"><span>Demo</span></label></div>
+<div class="two"><label class="f">Divisa<select id="e-cur"></select></label><label class="f">Capital inicial<input type="text" inputmode="decimal" id="e-cap" autocomplete="off" placeholder="Opcional"></label>
+<label class="f">Objetivo mensual<input type="text" inputmode="decimal" id="e-goal" autocomplete="off" placeholder="Opcional"></label><label class="f">Pérdida máx. diaria<input type="text" inputmode="decimal" id="e-lim" autocomplete="off" placeholder="Opcional"></label></div>
+<label class="f">Pérdida máxima total<input type="text" inputmode="decimal" id="e-max" autocomplete="off" placeholder="Opcional"><span style="font-size:13px;color:var(--mut);display:block">Medida desde el capital inicial. Si tu cuenta usa un límite móvil (trailing), este cálculo no te sirve.</span></label>
+<button class="pri">Guardar cuenta</button><button type="button" class="link neg" id="e-del" data-act="adel">Eliminar cuenta</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='pnl-v1';
+const DIC={
+"Secciones":["Sections","Seções","Sections"],
+"Calendario":["Calendar","Calendário","Calendrier"],
+"Análisis":["Analysis","Análise","Analyse"],
+"Ajustes":["Settings","Ajustes","Réglages"],
+"Nueva operación":["New trade","Nova operação","Nouveau trade"],
+"Editar operación":["Edit trade","Editar operação","Modifier le trade"],
+"Cancelar":["Cancel","Cancelar","Annuler"],
+"Cerrar":["Close","Fechar","Fermer"],
+"Ganancia":["Profit","Lucro","Gain"],
+"Pérdida":["Loss","Prejuízo","Perte"],
+"Importe neto, con comisiones ya descontadas":["Net amount, after fees","Valor líquido, já sem taxas","Montant net, frais déduits"],
+"0,00":["0.00","0,00","0,00"],
+"Cuenta":["Account","Conta","Compte"],
+"Mercado":["Market","Mercado","Marché"],
+"Activo":["Asset","Ativo","Actif"],
+"Compra":["Long","Compra","Achat"],
+"Venta":["Short","Venda","Vente"],
+"Día de cierre":["Closing date","Data de fechamento","Date de clôture"],
+"Hora de cierre":["Closing time","Hora de fechamento","Heure de clôture"],
+"Más detalles (opcional)":["More details (optional)","Mais detalhes (opcional)","Plus de détails (facultatif)"],
+"Riesgo asumido":["Risk taken","Risco assumido","Risque pris"],
+"Para calcular R":["To work out R","Para calcular R","Pour calculer R"],
+"Estrategia":["Strategy","Estratégia","Stratégie"],
+"Ruptura":["Breakout","Rompimento","Cassure"],
+"Retroceso":["Pullback","Pullback","Repli"],
+"¿Cómo la ejecutaste?":["How did you execute it?","Como você executou?","Comment l’avez-vous exécuté ?"],
+"Según el plan":["To plan","Conforme o plano","Selon le plan"],
+"Impulsiva":["Impulsive","Impulsiva","Impulsif"],
+"Con miedo":["Fearful","Com medo","Avec peur"],
+"Por revancha":["Revenge","Por vingança","Par revanche"],
+"Nota":["Note","Nota","Note"],
+"Guardar operación":["Save trade","Salvar operação","Enregistrer le trade"],
+"Eliminar operación":["Delete trade","Excluir operação","Supprimer le trade"],
+"Tus cuentas":["Your accounts","Suas contas","Vos comptes"],
+"Nueva cuenta":["New account","Nova conta","Nouveau compte"],
+"Editar cuenta":["Edit account","Editar conta","Modifier le compte"],
+"Nombre":["Name","Nome","Nom"],
+"Por ejemplo, Fondeo 10K":["For example, Funded 10K","Por exemplo, Mesa 10K","Par exemple, Financé 10K"],
+"Real":["Live","Real","Réel"],
+"Fondeo":["Funded","Mesa","Financé"],
+"Demo":["Demo","Demo","Démo"],
+"Divisa":["Currency","Moeda","Devise"],
+"Capital inicial":["Starting capital","Capital inicial","Capital initial"],
+"Objetivo mensual":["Monthly goal","Meta mensal","Objectif mensuel"],
+"Pérdida máx. diaria":["Max daily loss","Perda máx. diária","Perte max. par jour"],
+"Pérdida máxima total":["Max total loss","Perda máxima total","Perte maximale totale"],
+"Opcional":["Optional","Opcional","Facultatif"],
+"Medida desde el capital inicial. Si tu cuenta usa un límite móvil (trailing), este cálculo no te sirve.":["Measured from your starting capital. If your account uses a trailing limit, this figure does not apply.","Medida a partir do capital inicial. Se sua conta usa um limite móvel (trailing), este cálculo não serve.","Mesurée depuis le capital initial. Si votre compte a une limite mobile (trailing), ce calcul ne convient pas."],
+"Guardar cuenta":["Save account","Salvar conta","Enregistrer le compte"],
+"Eliminar cuenta":["Delete account","Excluir conta","Supprimer le compte"],
+"Pulsa otra vez: se borran también sus operaciones":["Tap again: its trades will be deleted too","Toque de novo: as operações também serão excluídas","Appuyez encore : ses trades seront aussi supprimés"],
+"Configura tu primera cuenta":["Set up your first account","Configure sua primeira conta","Configurez votre premier compte"],
+"Mi cuenta":["My account","Minha conta","Mon compte"],
+"Personal":["Personal","Pessoal","Personnel"],
+"Fondeo 10K":["Funded 10K","Mesa 10K","Financé 10K"],
+"Ponle un nombre a la cuenta.":["Give the account a name.","Dê um nome à conta.","Donnez un nom au compte."],
+"Ya tienes una cuenta con ese nombre.":["You already have an account with that name.","Você já tem uma conta com esse nome.","Vous avez déjà un compte à ce nom."],
+"Escribe el importe de la operación.":["Enter the trade amount.","Digite o valor da operação.","Saisissez le montant du trade."],
+"Elige el día de cierre.":["Choose the closing date.","Escolha a data de fechamento.","Choisissez la date de clôture."],
+"Todas":["All","Todas","Tous"],
+"{0} cuentas":["{0} accounts","{0} contas","{0} comptes"],
+"Todas en {0}":["All in {0}","Todas em {0}","Tous en {0}"],
+"Suma de {0} cuentas":["Total of {0} accounts","Soma de {0} contas","Total de {0} comptes"],
+"Activa":["Active","Ativa","Actif"],
+"Saldo {0}":["Balance {0}","Saldo {0}","Solde {0}"],
+"Resultado {0}":["Result {0}","Resultado {0}","Résultat {0}"],
+"Editar":["Edit","Editar","Modifier"],
+"Cambiar de cuenta. Actual: {0}":["Switch account. Current: {0}","Trocar de conta. Atual: {0}","Changer de compte. Actuel : {0}"],
+"Quitar ejemplos":["Clear samples","Remover exemplos","Retirer les exemples"],
+"Anterior":["Previous","Anterior","Précédent"],
+"Siguiente":["Next","Próximo","Suivant"],
+"Resultado":["Result","Resultado","Résultat"],
+"1 operación":["1 trade","1 operação","1 trade"],
+"{0} operaciones":["{0} trades","{0} operações","{0} trades"],
+"{0} % acierto":["{0}% win rate","{0}% de acerto","{0} % de réussite"],
+"Objetivo cumplido":["Goal reached","Meta atingida","Objectif atteint"],
+"Faltan {0}":["{0} to go","Faltam {0}","Encore {0}"],
+"objetivo {0}":["goal {0}","meta {0}","objectif {0}"],
+"Saldo actual":["Current balance","Saldo atual","Solde actuel"],
+"Margen hasta la pérdida máxima":["Room before max loss","Margem até a perda máxima","Marge avant la perte maximale"],
+"Mes":["Month","Mês","Mois"],
+"Año":["Year","Ano","Année"],
+"Sem. {0}":["Week {0}","Sem. {0}","Sem. {0}"],
+"sin operaciones":["no trades","sem operações","aucun trade"],
+"Ganado {0}":["Won {0}","Ganho {0}","Gagné {0}"],
+"Perdido {0}":["Lost {0}","Perdido {0}","Perdu {0}"],
+"Has alcanzado tu límite de pérdida diaria ({0}).":["You have hit your daily loss limit ({0}).","Você atingiu seu limite de perda diária ({0}).","Vous avez atteint votre limite de perte du jour ({0})."],
+"Sin operaciones este día.":["No trades on this day.","Sem operações neste dia.","Aucun trade ce jour-là."],
+"Añadir operación":["Add trade","Adicionar operação","Ajouter un trade"],
+"Nota del día":["Daily note","Nota do dia","Note du jour"],
+"Qué has visto, qué repetirías, qué no":["What you saw, what to repeat, what to avoid","O que viu, o que repetiria, o que não","Ce que vous avez vu, à refaire, à éviter"],
+"Acierto":["Win rate","Acerto","Réussite"],
+"operaciones ganadoras":["winning trades","operações vencedoras","trades gagnants"],
+"Factor de beneficio":["Profit factor","Fator de lucro","Facteur de profit"],
+"ganado ÷ perdido; más de 1 es rentable":["won ÷ lost; above 1 is profitable","ganho ÷ perdido; acima de 1 é lucrativo","gagné ÷ perdu ; rentable au-dessus de 1"],
+"Esperanza":["Expectancy","Expectativa","Espérance"],
+"media por operación":["average per trade","média por operação","moyenne par trade"],
+"Caída máxima":["Max drawdown","Drawdown máximo","Drawdown maximal"],
+"desde el punto más alto":["from the highest point","desde o ponto mais alto","depuis le plus haut"],
+"Ganancia media":["Average win","Lucro médio","Gain moyen"],
+"por operación ganadora":["per winning trade","por operação vencedora","par trade gagnant"],
+"Pérdida media":["Average loss","Perda média","Perte moyenne"],
+"por operación perdedora":["per losing trade","por operação perdedora","par trade perdant"],
+"R media":["Average R","R médio","R moyen"],
+"resultado ÷ riesgo":["result ÷ risk","resultado ÷ risco","résultat ÷ risque"],
+"Rentabilidad":["Return","Rentabilidade","Rendement"],
+"sobre el capital inicial":["on starting capital","sobre o capital inicial","sur le capital initial"],
+"Todo":["All","Tudo","Tout"],
+"Resultado acumulado":["Cumulative result","Resultado acumulado","Résultat cumulé"],
+"Operaciones: {0} · Días: {1}":["Trades: {0} · Days: {1}","Operações: {0} · Dias: {1}","Trades : {0} · Jours : {1}"],
+"Hasta el {0}":["Up to {0}","Até {0}","Jusqu’au {0}"],
+"Curva de resultado acumulado, termina en {0}":["Cumulative result curve, ending at {0}","Curva de resultado acumulado, termina em {0}","Courbe du résultat cumulé, finit à {0}"],
+"Mejor día":["Best day","Melhor dia","Meilleur jour"],
+"Peor día":["Worst day","Pior dia","Pire jour"],
+"{0} op.":["{0} trades","{0} op.","{0} trades"],
+"Por cuenta":["By account","Por conta","Par compte"],
+"Por activo":["By asset","Por ativo","Par actif"],
+"Por sesión":["By session","Por sessão","Par session"],
+"Por día de la semana":["By weekday","Por dia da semana","Par jour de la semaine"],
+"Por estrategia":["By strategy","Por estratégia","Par stratégie"],
+"Por ejecución":["By execution","Por execução","Par exécution"],
+"Asia":["Asia","Ásia","Asie"],
+"Londres":["London","Londres","Londres"],
+"Nueva York":["New York","Nova York","New York"],
+"Según la hora de cierre y la zona horaria de tu dispositivo.":["Based on closing time and your device’s time zone.","Pela hora de fechamento e o fuso horário do seu aparelho.","Selon l’heure de clôture et le fuseau de votre appareil."],
+"No hay operaciones en este periodo.":["No trades in this period.","Não há operações neste período.","Aucun trade sur cette période."],
+"Añade la primera desde el calendario y aquí verás tus estadísticas.":["Add your first one from the calendar and your stats will show here.","Adicione a primeira pelo calendário e verá aqui suas estatísticas.","Ajoutez le premier depuis le calendrier et vos statistiques s’afficheront ici."],
+"Cuentas":["Accounts","Contas","Comptes"],
+"General":["General","Geral","Général"],
+"Idioma":["Language","Idioma","Langue"],
+"Divisa de {0}":["Currency of {0}","Moeda de {0}","Devise de {0}"],
+"Cambia el símbolo, no convierte los importes. Cada cuenta puede tener la suya.":["Changes the symbol, does not convert amounts. Each account can have its own.","Muda o símbolo, não converte os valores. Cada conta pode ter a sua.","Change le symbole, ne convertit pas les montants. Chaque compte peut avoir la sienne."],
+"Tus datos":["Your data","Seus dados","Vos données"],
+"Se guardan solo en este dispositivo. Haz una copia de vez en cuando.":["They are stored only on this device. Make a backup now and then.","Ficam só neste aparelho. Faça uma cópia de vez em quando.","Elles restent sur cet appareil. Faites une copie de temps en temps."],
+"Copiar copia de seguridad":["Copy backup","Copiar cópia de segurança","Copier la sauvegarde"],
+"Copiar operaciones para Excel":["Copy trades for Excel","Copiar operações para Excel","Copier les trades pour Excel"],
+"Restaurar una copia":["Restore a backup","Restaurar uma cópia","Restaurer une sauvegarde"],
+"Pega aquí el texto de la copia":["Paste the backup text here","Cole aqui o texto da cópia","Collez ici le texte de la sauvegarde"],
+"Restaurar y sustituir lo actual":["Restore and replace current data","Restaurar e substituir o atual","Restaurer et remplacer l’actuel"],
+"Pulsa otra vez para borrar todo":["Tap again to delete everything","Toque de novo para apagar tudo","Appuyez encore pour tout supprimer"],
+"Borrar todos los datos":["Delete all data","Apagar todos os dados","Supprimer toutes les données"],
+"No se ha podido guardar en este navegador":["Could not save in this browser","Não foi possível salvar neste navegador","Enregistrement impossible dans ce navigateur"],
+"Deshacer":["Undo","Desfazer","Annuler"],
+"Operación guardada":["Trade saved","Operação salva","Trade enregistré"],
+"Operación eliminada":["Trade deleted","Operação excluída","Trade supprimé"],
+"Cuenta guardada":["Account saved","Conta salva","Compte enregistré"],
+"Cuenta eliminada":["Account deleted","Conta excluída","Compte supprimé"],
+"Datos borrados":["Data deleted","Dados apagados","Données supprimées"],
+"Guardado":["Saved","Salvo","Enregistré"],
+"Copia lista: pégala en Notas":["Backup ready: paste it into Notes","Cópia pronta: cole em Notas","Sauvegarde prête : collez-la dans Notes"],
+"Copiado: pégalo en Excel":["Copied: paste it into Excel","Copiado: cole no Excel","Copié : collez dans Excel"],
+"El navegador no ha permitido copiar":["The browser did not allow copying","O navegador não permitiu copiar","Le navigateur n’a pas autorisé la copie"],
+"Copia restaurada":["Backup restored","Cópia restaurada","Sauvegarde restaurée"],
+"Ese texto no es una copia válida":["That text is not a valid backup","Esse texto não é uma cópia válida","Ce texte n’est pas une sauvegarde valide"],
+"Índices":["Indices","Índices","Indices"],
+"Materias":["Commodities","Commodities","Matières"],
+"Cripto":["Crypto","Cripto","Crypto"],
+"Acciones":["Stocks","Ações","Actions"],
+"Otro":["Other","Outro","Autre"],
+"Fecha":["Date","Data","Date"],
+"Hora":["Time","Hora","Heure"],
+"Dirección":["Direction","Direção","Sens"],
+"Riesgo":["Risk","Risco","Risque"],
+"Ejecución":["Execution","Execução","Exécution"]};
+const LOC={es:'es-ES',en:'en-GB',pt:'pt-BR',fr:'fr-FR'},LN={es:'Español',en:'English',pt:'Português',fr:'Français'};
+const auto=(()=>{const n=(navigator.language||'es').slice(0,2);return LOC[n]?n:'en'})();
+let S,saved=true;
+const lg=()=>S?.lang||auto,lo=()=>LOC[lg()];
+const t_=(k,...a)=>{const i=['en','pt','fr'].indexOf(lg());return(i<0?k:DIC[k]?.[i]??k).replace(/\{(\d)\}/g,(_,n)=>a[n])};
+// Textos fijos del HTML: se guardan en español y se traducen al cambiar de idioma
+const FIX=[];for(const root of document.querySelectorAll('nav,dialog')){const w=document.createTreeWalker(root,5);let n=root;while(n){if(n.nodeType===3){const k=n.data.trim();if(DIC[k])FIX.push([n,'data',k])}else for(const at of['placeholder','aria-label']){const k=n.getAttribute(at);if(DIC[k])FIX.push([n,at,k])}n=w.nextNode()}}
+const statics=()=>{document.documentElement.lang=lg();for(const[n,at,k]of FIX)at==='data'?n.data=t_(k):n.setAttribute(at,t_(k))};
+const fdate=(d,o)=>d.toLocaleDateString(lo(),o);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pad=n=>String(n).padStart(2,'0'),kd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>kd(new Date());
+const MK={Forex:['EUR/USD','GBP/USD','USD/JPY','EUR/NZD','GBP/NZD','EUR/CAD'],'Índices':['NAS100','US500','GER40','US30'],Materias:['XAU/USD','XAG/USD','WTI'],Cripto:['BTC/USD','ETH/USD','SOL/USD'],Acciones:[],Otro:[]};
+const MOOD=['Según el plan','Impulsiva','Con miedo','Por revancha'];
+const mes=i=>fdate(new Date(2024,i,1),{month:'long'});
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+// Acepta 1.045,25 y 1,045.25; un único separador seguido de 3 cifras son miles si así se escribe en ese idioma
+const num=v=>{let s=String(v).replace(/[^\d.,]/g,'');if(!s)return NaN;const c=s.lastIndexOf(','),d=s.lastIndexOf('.');let p=Math.max(c,d);if(p>=0){const q=s[p],mil=lg()==='en'?',':'.';if(s.split(q).length>2||(c<0||d<0)&&q===mil&&/^[1-9]\d{0,2}$/.test(s.slice(0,p))&&s.length-p===4)p=-1}
+ return p<0?Number(s.replace(/[.,]/g,'')):Number(s.slice(0,p).replace(/[.,]/g,'')+'.'+s.slice(p+1))};
+const inp=n=>n?String(n).replace('.',lg()==='en'?'.':','):'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+const CUR=['EUR','USD','GBP','CHF','JPY','CAD','AUD','NZD','MXN','BRL'],TY=['Real','Fondeo','Demo'];
+function sample(){const t=new Date(),out=[];[['d1',11,.42,50],['d2',29,.62,100]].forEach(([acc,x,skip,risk])=>{const R=()=>(x=(x*16807)%2147483647)/2147483647;for(let i=0;i<6;i++)R();
+ for(let i=75;i>=1;i--){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i);if(d.getDay()%6===0||R()<skip)continue;
+  const n=1+Math.floor(R()*2.6);for(let j=0;j<n;j++){const w=R()<.5,s=[...MK.Forex,'XAU/USD'][Math.floor(R()*7)];
+   out.push({id:acc+i+'-'+j,acc,date:kd(d),time:pad(8+Math.floor(R()*13))+':'+pad(Math.floor(R()*12)*5),pnl:Math.round(risk*(w?.7+R()*1.7:-(.45+R()*.7))*100)/100,mkt:s==='XAU/USD'?'Materias':'Forex',sym:s,dir:R()<.5?'Compra':'Venta',risk,setup:R()<.7?'Ruptura':'Retroceso',mood:w||R()<.6?MOOD[0]:MOOD[1],note:''})}}});
+ return{accs:[{id:'d1',demo:true,name:'Personal',type:'Real',cur:'EUR',cap:5000,goal:400,lim:100},{id:'d2',demo:true,name:'Fondeo 10K',type:'Fondeo',cur:'EUR',cap:10000,goal:800,lim:500,max:1000}],trades:out,cur:'d1'}}
+const mk=(a={})=>({id:String(a.id||uid()),demo:!!a.demo,name:String(a.name||t_('Mi cuenta')).slice(0,30),type:TY.includes(a.type)?a.type:'Real',cur:CUR.includes(a.cur)?a.cur:'EUR',cap:+a.cap||0,goal:+a.goal||0,lim:+a.lim||0,max:+a.max||0});
+const clean=o=>{o=o||{};let A=(Array.isArray(o.accs)?o.accs:[]).filter(Boolean).map(mk);const old=!A.length;if(old)A=[mk({...o.cfg,id:'a1',name:t_('Mi cuenta'),demo:(o.trades||[]).length>0&&o.trades.every(t=>t&&t.demo)})];
+ const ids=new Set(A.map(a=>a.id)),T=(Array.isArray(o.trades)?o.trades:[]).filter(t=>t&&/^\d{4}-\d\d-\d\d$/.test(t.date)&&Number.isFinite(t.pnl)&&!(old&&t.demo&&!A[0].demo)).map(t=>({id:String(t.id||uid()),acc:ids.has(t.acc)?t.acc:A[0].id,date:t.date,time:/^\d\d:\d\d$/.test(t.time)?t.time:'',pnl:t.pnl,mkt:MK[t.mkt]?t.mkt:'Otro',sym:String(t.sym||''),dir:t.dir==='Venta'?'Venta':'Compra',risk:t.risk>0?+t.risk:0,setup:String(t.setup||''),mood:String(t.mood||''),note:String(t.note||'')}));
+ const N={};for(const[k,v]of Object.entries(o.notes||{}))if(v){if(/^\d{4}-\d\d-\d\d$/.test(k))N[A[0].id+'|'+k]=String(v);else if(/\|\d{4}-\d\d-\d\d$/.test(k))N[k]=String(v)}
+ return{accs:A,trades:T,notes:N,lang:LOC[o.lang]?o.lang:'',cur:ids.has(o.cur)||/^all:[A-Z]{3}$/.test(o.cur)&&A.filter(a=>'all:'+a.cur===o.cur).length>1?o.cur:A[0].id}};
+try{const r=localStorage.getItem(KEY);S=r?clean(JSON.parse(r)):null}catch(e){}
+if(!S)S=clean(sample());
+const isAll=()=>S.cur.startsWith('all:'),scope=()=>isAll()?S.accs.filter(a=>'all:'+a.cur===S.cur):S.accs.filter(a=>a.id===S.cur),acc=id=>S.accs.find(a=>a.id===id);
+// Cuenta activa; en "Todas" suma objetivos y capitales, pero no los límites, que son de cada cuenta
+const C=()=>{const l=scope();return isAll()?{name:t_('Todas')+' ('+l[0].cur+')',type:t_('{0} cuentas',l.length),cur:l[0].cur,cap:l.every(a=>a.cap)?l.reduce((n,a)=>n+a.cap,0):0,goal:l.reduce((n,a)=>n+a.goal,0),lim:0,max:0}:l[0]};
+const nm=a=>a.demo?t_(a.name):a.name,stp=t=>acc(t.acc).demo?t_(t.setup):t.setup;
+const curName=c=>{try{return cap(new Intl.DisplayNames(lo(),{type:'currency'}).of(c))}catch(e){return c}},curOpts=v=>CUR.map(c=>`<option value="${c}" ${c===v?'selected':''}>${c} · ${curName(c)}</option>`).join('');
+const TR=()=>{const i=new Set(scope().map(a=>a.id));return S.trades.filter(t=>i.has(t.acc))};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saved=true}catch(e){saved=false}};
+const money=(n,sign=true,cur)=>new Intl.NumberFormat(lo(),{style:'currency',currencyDisplay:'narrowSymbol',currency:cur||C().cur,signDisplay:sign?'exceptZero':'auto',useGrouping:'always',minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}).format(Math.round(n*100)/100);
+const short=n=>{const a=Math.abs(n);return(n>0?'+':n<0?'−':'')+(a>=10000?Math.round(a/1000)+'k':a>=1000?dec(a/1000,1)+'k':a&&a<1?dec(a,1):Math.round(a))};
+const dec=(n,p=2)=>n.toLocaleString(lo(),{minimumFractionDigits:p,maximumFractionDigits:p});
+const cl=n=>n>0?'pos':n<0?'neg':'';
+const sum=l=>Math.round(l.reduce((a,t)=>a+t.pnl,0)*100)/100;
+const srt=l=>[...l].sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
+const group=(l,f)=>{const m=new Map();for(const t of l){const k=f(t);if(k)(m.get(k)||m.set(k,[]).get(k)).push(t)}return m};
+const last=srt(TR()).at(-1);
+let tab='cal',view='m',range='m',sel=S.accs.some(a=>a.demo)&&last?last.date:today(),ym=sel.slice(0,7),edit=null,market='Forex',mood='',arm=false,tt;
+
+const tint=(n,max)=>{if(!n)return'z';const q=Math.abs(n)/max,l=q>.6?3:q>.25?2:1;return(n>0?'g g':'r r')+l};
+const arrows=(p,n)=>`<div class="row" style="gap:8px"><button class="ico" data-act="go" data-v="-1" aria-label="${p}"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ico" data-act="go" data-v="1" aria-label="${n}"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
+const seg=(name,opts,v)=>`<div class="seg">${opts.map(([k,l])=>`<label><input type="radio" name="${name}" id="${name}-${k}" value="${k}" ${k===v?'checked':''}><span>${l}</span></label>`).join('')}</div>`;
+const top_=()=>`<div class="row"><button class="acc" data-act="accs" aria-label="${esc(t_('Cambiar de cuenta. Actual: {0}',nm(C())))}"><span>${esc(nm(C()))}</span><b class="tag">${esc(t_(C().type))}</b><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>${S.accs.some(a=>a.demo)?'<button class="clr" data-act="wipe">'+t_('Quitar ejemplos')+'</button>':''}</div>`;
+
+function calV(){
+ const[y,m]=ym.split('-').map(Number),yr=view==='y',L=TR().filter(t=>t.date.startsWith(yr?y+'-':ym)),net=sum(L),c0=C(),g=c0.goal*(yr?12:1),tot=sum(TR()),left=c0.max+tot;
+ let body;
+ if(yr){const M=group(L,t=>t.date.slice(0,7)),mx=Math.max(1,...[...M.values()].map(l=>Math.abs(sum(l))));
+  body=`<div class="yr">${[...Array(12)].map((_,i)=>{const n=mes(i),k=y+'-'+pad(i+1),l=M.get(k);return`<button class="${l?tint(sum(l),mx):''}" data-act="month" data-v="${k}">${cap(n.slice(0,3))}<em>${l?short(sum(l)):'–'}</em></button>`}).join('')}</div>`}
+ else{const D=group(L,t=>t.date),mx=Math.max(1,...[...D.values()].map(l=>Math.abs(sum(l)))),off=(new Date(y,m-1,1).getDay()+6)%7,N=new Date(y,m,0).getDate(),W=[];
+  let h=({es:'LMXJVSD',en:'MTWTFSS',pt:'STQQSSD',fr:'LMMJVSD'})[lg()].split('').map(c=>`<b>${c}</b>`).join('')+'<i></i>'.repeat(off);
+  for(let d=1;d<=N;d++){const k=ym+'-'+pad(d),l=D.get(k),n=l&&sum(l),c=(off+d-1)%7,w=Math.floor((off+d-1)/7);
+   (W[w]??={a:d,l:[]}).b=d;if(l)W[w].l.push(...l);
+   h+=`<button class="d ${l?tint(n,mx):c>4?'we':''} ${k===sel?'sel':''} ${k===today()?'today':''}" data-act="day" data-v="${k}" aria-pressed="${k===sel}" aria-label="${fdate(pd(k),{day:'numeric',month:'long'})}, ${l?money(n):t_('sin operaciones')}"><span>${d}</span><em>${l?short(n):S.notes[S.cur+'|'+k]?'•':''}</em></button>`}
+  const ws=W.filter(w=>w.l.length);
+  body=`<div class="cal">${h}</div>${ws.length?`<div class="weeks">${ws.map(w=>`<div class="mut">${t_('Sem. {0}',w.a+'–'+w.b)}<strong class="num ${cl(sum(w.l))}">${short(sum(w.l))}</strong></div>`).join('')}</div>`:''}`}
+ const wins=L.filter(t=>t.pnl>0).length;
+ return`${top_()}<div class="row"><h1>${yr?y:cap(mes(m-1))+` <span style="color:var(--mut);font-weight:500">${y}</span>`}</h1>${arrows(t_('Anterior'),t_('Siguiente'))}</div>
+ <section class="card"><div class="row"><span class="mut">${t_('Resultado')}</span><span class="mut">${L.length===1?t_('1 operación'):t_('{0} operaciones',L.length)}${L.length?' · '+t_('{0} % acierto',Math.round(wins/L.length*100)):''}</span></div><div class="big ${cl(net)}">${money(net)}</div>
+ ${g?`<div class="bar"><i style="width:${Math.max(0,Math.min(100,net/g*100))}%"></i></div><p class="mut" style="margin-top:6px">${net>=g?t_('Objetivo cumplido'):t_('Faltan {0}',money(g-net,false))} · ${t_('objetivo {0}',money(g,false))}</p>`:''}
+ ${c0.cap||c0.max?`<div class="lims">${c0.cap?`<div class="mut">${t_('Saldo actual')}<strong style="color:var(--ink)">${money(c0.cap+tot,false)}</strong></div>`:''}${c0.max?`<div class="mut">${t_('Margen hasta la pérdida máxima')}<strong class="${left<=c0.max*.25?'neg':''}" ${left<=c0.max*.25?'':'style="color:var(--ink)"'}>${money(Math.max(0,left),false)}</strong></div>`:''}</div>`:''}</section>
+ <section class="card" style="padding:12px"><div style="margin-bottom:12px">${seg('view',[['m',t_('Mes')],['y',t_('Año')]],view)}</div>${body}</section>${yr?'':dayV()}`}
+function dayV(){
+ const l=srt(TR().filter(t=>t.date===sel)),n=sum(l),d=pd(sel),w=l.filter(t=>t.pnl>0),x=l.filter(t=>t.pnl<0),lim=C().lim;
+ return`<section class="card" id="day"><h2>${cap(fdate(d,{weekday:'long',day:'numeric',month:'long'}))}</h2>
+ ${l.length?`<div class="hero ${n>0?'g':n<0?'r':''}"><div class="big">${money(n)}</div><div style="font-size:15px">${t_('Ganado {0}',money(sum(w),false))} · ${t_('Perdido {0}',money(Math.abs(sum(x)),false))}</div></div>${lim&&n<=-lim?`<p class="warn">${t_('Has alcanzado tu límite de pérdida diaria ({0}).',money(lim,false))}</p>`:''}${l.map(t=>`<button class="op" data-act="edit" data-v="${esc(t.id)}"><i class="${t.pnl>0?'g3':t.pnl<0?'r3':'z'}"></i><div><strong>${esc(t.sym||t_(t.mkt))}</strong><span class="mut">${[isAll()?nm(acc(t.acc)):'',t_(t.dir),t.time,stp(t)].filter(Boolean).map(esc).join(' · ')}</span></div><strong class="num ${cl(t.pnl)}" style="flex:none">${money(t.pnl)}</strong></button>`).join('')}`:'<p class="mut" style="margin-block:6px 12px">'+t_('Sin operaciones este día.')+'</p>'}
+ <button class="pri" data-act="new" style="margin-top:14px">${t_('Añadir operación')}</button>
+ ${isAll()?'':`<label class="f" style="margin-top:14px">${t_('Nota del día')}<textarea id="dnote" maxlength="1000" placeholder="${t_('Qué has visto, qué repetirías, qué no')}">${esc(S.notes[S.cur+'|'+sel])}</textarea></label>`}</section>`}
+
+function calc(l){l=srt(l);const w=l.filter(t=>t.pnl>0),x=l.filter(t=>t.pnl<0),gw=sum(w),gl=Math.abs(sum(x));let c=0,pk=0,dd=0;for(const t of l){c+=t.pnl;pk=Math.max(pk,c);dd=Math.max(dd,pk-c)}
+ const D=[...group(l,t=>t.date)].map(([k,v])=>[k,sum(v)]).sort((a,b)=>b[1]-a[1]),R=l.filter(t=>t.risk);
+ return{l,n:l.length,net:gw-gl,wr:l.length?w.length/l.length*100:0,pf:gl?gw/gl:gw?Infinity:0,ex:l.length?(gw-gl)/l.length:0,aw:w.length?gw/w.length:0,al:x.length?gl/x.length:0,dd,D,r:R.length?R.reduce((a,t)=>a+t.pnl/t.risk,0)/R.length:null}}
+const MAD=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hour:'2-digit',hourCycle:'h23'});
+const ses=t=>{if(!t.time)return'';const d=pd(t.date);d.setHours(...t.time.split(':').map(Number));const h=+MAD.format(d);return h<9||h>=23?t_('Asia'):h<14?t_('Londres'):t_('Nueva York')};
+function bars(title,l,f,order,hint){const g=group(l,f);let a=[...g].map(([k,v])=>[k,sum(v),v.length]);if(!a.length)return'';a=order?order.filter(k=>g.has(k)).map(k=>a.find(z=>z[0]===k)):a.sort((p,q)=>q[1]-p[1]);const mx=Math.max(1,...a.map(z=>Math.abs(z[1])));
+ return`<section class="card"><h2 style="margin-bottom:8px">${title}</h2>${a.map(([k,n,c])=>`<div class="h"><span>${esc(k)}<br><span class="mut" style="font-size:13px">${t_('{0} op.',c)}</span></span><u><i class="${n>=0?'p':'n'}" style="width:${Math.abs(n)/mx*50}%"></i></u><span class="num ${cl(n)}">${money(Math.round(n))}</span></div>`).join('')}${hint?`<p class="mut" style="margin-top:8px">${hint}</p>`:''}</section>`}
+const inRange=()=>TR().filter(t=>range==='a'||t.date.startsWith(range==='y'?ym.slice(0,4)+'-':ym));
+function staV(){const c=calc(inRange()),[y,m]=ym.split('-').map(Number),dn=k=>fdate(pd(k),{day:'numeric',month:'short'});
+ const T=[[t_('Acierto'),Math.round(c.wr)+' %',t_('operaciones ganadoras')],[t_('Factor de beneficio'),c.pf===Infinity?'∞':dec(c.pf),t_('ganado ÷ perdido; más de 1 es rentable')],[t_('Esperanza'),money(c.ex),t_('media por operación')],[t_('Caída máxima'),money(-c.dd),t_('desde el punto más alto')],[t_('Ganancia media'),money(c.aw),t_('por operación ganadora')],[t_('Pérdida media'),money(-c.al),t_('por operación perdedora')]];
+ if(c.r!==null)T.push([t_('R media'),(c.r>0?'+':'')+dec(c.r)+' R',t_('resultado ÷ riesgo')]);
+ if(C().cap)T.push([t_('Rentabilidad'),(c.net>0?'+':'')+dec(c.net/C().cap*100,1)+' %',t_('sobre el capital inicial')]);
+ return`${top_()}<div class="row"><h1>${t_('Análisis')}</h1>${range==='a'?'':arrows(t_('Anterior'),t_('Siguiente'))}</div>${seg('range',[['m',cap(mes(m-1))],['y',y],['a',t_('Todo')]],range)}
+ ${c.n?`<section class="card"><span class="mut">${t_('Resultado acumulado')}</span><div class="big ${cl(c.net)}" id="cv">${money(c.net)}</div><p class="mut" id="cd">${t_('Operaciones: {0} · Días: {1}',c.n,c.D.length)}</p><svg id="curve" role="img" aria-label="${t_('Curva de resultado acumulado, termina en {0}',money(c.net))}"></svg></section>
+ <section class="card st">${T.map(([a,b,d])=>`<div><span class="mut">${a}</span><strong>${b}</strong><span class="mut" style="font-size:13px">${d}</span></div>`).join('')}</section>
+ <section class="card st"><div><span class="mut">${t_('Mejor día')} · ${dn(c.D[0][0])}</span><strong class="${cl(c.D[0][1])}">${money(c.D[0][1])}</strong></div><div><span class="mut">${t_('Peor día')} · ${dn(c.D.at(-1)[0])}</span><strong class="${cl(c.D.at(-1)[1])}">${money(c.D.at(-1)[1])}</strong></div></section>
+ ${isAll()?bars(t_('Por cuenta'),c.l,t=>nm(acc(t.acc))):''}${bars(t_('Por activo'),c.l,t=>t.sym||t_(t.mkt))}${bars(t_('Por sesión'),c.l,ses,[t_('Asia'),t_('Londres'),t_('Nueva York')],t_('Según la hora de cierre y la zona horaria de tu dispositivo.'))}${bars(t_('Por día de la semana'),c.l,t=>cap(fdate(pd(t.date),{weekday:'long'})),[1,2,3,4,5,6,7].map(d=>cap(fdate(new Date(2024,0,d),{weekday:'long'}))))}${bars(t_('Por estrategia'),c.l,stp)}${bars(t_('Por ejecución'),c.l,t=>t_(t.mood))}`:`<section class="card"><p>${t_('No hay operaciones en este periodo.')}</p><p class="mut">${t_('Añade la primera desde el calendario y aquí verás tus estadísticas.')}</p></section>`}`}
+function curve(){const s=$('curve');if(!s)return;const W=s.clientWidth,H=190,l=srt(inRange());if(!W)return;let c=0;const P=[[null,0],...[...group(l,t=>t.date)].map(([k,v])=>[k,c+=sum(v)])];
+ const lo=Math.min(...P.map(p=>p[1])),hi=Math.max(...P.map(p=>p[1])),sp=hi-lo||1,X=i=>6+i*(W-12)/(P.length-1),Y=v=>16+(hi-v)/sp*(H-32),end=P.at(-1)[1],col=end>=0?'#2f8a66':'#c65b55',d=P.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ s.innerHTML=`<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${X(P.length-1)} ${H}L6 ${H}Z" fill="url(#gr)"/><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c9c9cf" stroke-dasharray="3 4"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle id="dot" r="5" cx="${X(P.length-1)}" cy="${Y(end)}" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+ const base=$('cd').textContent,set=(i,t)=>{$('dot').setAttribute('cx',X(i));$('dot').setAttribute('cy',Y(P[i][1]));$('cv').textContent=money(P[i][1]);$('cv').className='big '+cl(P[i][1]);$('cd').textContent=t};
+ s.onpointermove=s.onpointerdown=e=>{const i=Math.max(1,Math.min(P.length-1,Math.round((e.clientX-s.getBoundingClientRect().left-6)/((W-12)/(P.length-1)))));set(i,t_('Hasta el {0}',fdate(pd(P[i][0]),{day:'numeric',month:'long'})))};
+ s.onpointerleave=s.onpointercancel=()=>set(P.length-1,t_('Operaciones: {0} · Días: {1}',l.length,P.length-1))}
+const rows=set=>S.accs.map(a=>{const n=sum(S.trades.filter(t=>t.acc===a.id));return`<div class="ac"><button type="button" data-act="${set?'aedit':'apick'}" data-v="${esc(a.id)}"><strong>${esc(nm(a))}</strong><span class="tag">${t_(a.type)}</span><br><span class="mut num">${a.cap?t_('Saldo {0}',money(a.cap+n,false,a.cur)):t_('Resultado {0}',money(n,true,a.cur))}</span>${!set&&a.id===S.cur?` <span class="on">· ${t_('Activa')}</span>`:''}</button>${set?'':`<button type="button" class="link" data-act="aedit" data-v="${esc(a.id)}" aria-label="${t_('Editar')} ${esc(nm(a))}">${t_('Editar')}</button>`}</div>`}).join('');
+const LOGO=`<svg viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="la" cx="0" cy="0" r="1"><stop stop-color="#f2a79e" stop-opacity=".85"/><stop offset=".4" stop-color="#f2a79e" stop-opacity=".42"/><stop offset=".75" stop-color="#f2a79e" stop-opacity=".12"/><stop offset="1" stop-color="#f2a79e" stop-opacity="0"/></radialGradient><radialGradient id="lb" cx="1" cy="1" r="1"><stop stop-color="#86cba8" stop-opacity=".85"/><stop offset=".4" stop-color="#86cba8" stop-opacity=".42"/><stop offset=".75" stop-color="#86cba8" stop-opacity=".12"/><stop offset="1" stop-color="#86cba8" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" rx="116" fill="#fdf8f3"/><rect width="512" height="512" rx="116" fill="url(#la)"/><rect width="512" height="512" rx="116" fill="url(#lb)"/>
+<rect x="72" y="136" width="368" height="320" rx="60" fill="#5b2f2a" opacity=".05"/><rect x="77" y="134" width="358" height="312" rx="56" fill="#5b2f2a" opacity=".08"/>
+<rect x="80" y="126" width="352" height="308" rx="54" fill="#fff"/><path d="M80 180a54 54 0 0 1 54-54h244a54 54 0 0 1 54 54v14H80z" fill="#efe9e4"/>
+<rect x="183" y="78" width="22" height="294" rx="5" fill="#b8453f"/><rect x="144" y="256" width="100" height="92" rx="10" fill="#c1534d"/>
+<rect x="307" y="78" width="22" height="330" rx="5" fill="#237656"/><rect x="268" y="216" width="100" height="132" rx="10" fill="#2c8663"/></svg>`;
+function setV(){return`<h1>${t_('Ajustes')}</h1>
+ <section class="card" style="display:grid;gap:14px"><h2>${t_('General')}</h2><label class="f">${t_('Idioma')}<select id="s-lang">${Object.entries(LN).map(([k,n])=>`<option value="${k}" ${k===lg()?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label class="f">${esc(t_('Divisa de {0}',nm(C())))}<select id="s-cur">${curOpts(C().cur)}</select><span style="font-size:13px;color:var(--mut);display:block">${t_('Cambia el símbolo, no convierte los importes. Cada cuenta puede tener la suya.')}</span></label></section>
+ <section class="card" style="display:grid;gap:12px"><h2>${t_('Cuentas')}</h2><div>${rows(true)}</div><button class="sec" data-act="anew">${t_('Nueva cuenta')}</button></section>
+ <section class="card" style="display:grid;gap:12px"><h2>${t_('Tus datos')}</h2><p class="mut">${t_('Se guardan solo en este dispositivo. Haz una copia de vez en cuando.')}</p><button class="sec" data-act="copy" data-v="json">${t_('Copiar copia de seguridad')}</button><button class="sec" data-act="copy" data-v="csv">${t_('Copiar operaciones para Excel')}</button>
+ <details><summary>${t_('Restaurar una copia')}</summary><div><label class="f">${t_('Pega aquí el texto de la copia')}<textarea id="imp"></textarea></label><button class="sec" data-act="import">${t_('Restaurar y sustituir lo actual')}</button></div></details>
+ <button class="link neg" data-act="all">${arm?t_('Pulsa otra vez para borrar todo'):t_('Borrar todos los datos')}</button></section><div class="brand" style="justify-content:center;padding-block:6px">${LOGO}<strong>DayPnL</strong></div>`}
+
+function draw(){$('app').innerHTML=tab==='cal'?calV():tab==='sta'?staV():setV();for(const k of['cal','sta','set'])$('n-'+k).toggleAttribute('aria-current',false),k===tab&&$('n-'+k).setAttribute('aria-current','page');if(tab==='sta')curve()}
+function toast(m,undo){clearTimeout(tt);const t=$('toast');t.replaceChildren(Object.assign(document.createElement('span'),{textContent:saved?m:t_('No se ha podido guardar en este navegador')}));if(undo){const b=Object.assign(document.createElement('button'),{textContent:t_('Deshacer')});b.onclick=()=>{undo();save();draw();t.hidden=true};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,undo?7000:2600)}
+const snap=()=>{const o=JSON.stringify(S);return()=>{S=clean(JSON.parse(o))}};
+function chips(){const used=srt(S.trades.filter(t=>!acc(t.acc).demo&&t.mkt===market&&t.sym)).reverse().map(t=>t.sym),v=$('f-sym').value.toUpperCase();$('f-chips').innerHTML=[...new Set([...used,...MK[market]])].slice(0,6).map(s=>`<button type="button" data-act="sym" data-v="${esc(s)}" aria-pressed="${s===v}">${esc(s)}</button>`).join('');$('f-mood').innerHTML=MOOD.map(s=>`<button type="button" data-act="mood" data-v="${s}" aria-pressed="${s===mood}">${t_(s)}</button>`).join('')}
+function accs(){$('a-rows').innerHTML=rows(false)+CUR.filter(c=>S.accs.filter(a=>a.cur===c).length>1).map(c=>`<div class="ac"><button type="button" data-act="apick" data-v="all:${c}"><strong>${t_('Todas en {0}',c)}</strong><br><span class="mut">${t_('Suma de {0} cuentas',S.accs.filter(a=>a.cur===c).length)}</span>${S.cur==='all:'+c?` <span class="on">· ${t_('Activa')}</span>`:''}</button></div>`).join('');if(!$('adlg').open)$('adlg').showModal()}
+let eid=null,earm=false;
+function eopen(a){eid=a?.id||null;earm=false;$('e-h').textContent=t_(a?'Editar cuenta':'Nueva cuenta');$('e-name').value=a?nm(a):'';$('e-'+(a?.type||'Real')).checked=true;$('e-cur').innerHTML=curOpts(a?.cur||C().cur);for(const k of['cap','goal','lim','max'])$('e-'+k).value=inp(a?.[k]);$('e-err').hidden=true;$('e-del').hidden=!a||S.accs.length<2;$('e-del').textContent=t_('Eliminar cuenta');$('adlg').close();$('edlg').showModal();$('edlg').scrollTop=0}
+$('eform').onsubmit=e=>{e.preventDefault();const n=$('e-name').value.trim(),er=!n?t_('Ponle un nombre a la cuenta.'):S.accs.some(a=>a.id!==eid&&a.name.toLowerCase()===n.toLowerCase())?t_('Ya tienes una cuenta con ese nombre.'):'';$('e-err').textContent=er;$('e-err').hidden=!er;if(er){$('e-name').focus();return}
+ const o=mk({id:eid,name:n,type:document.querySelector('[name=etype]:checked').value,cur:$('e-cur').value,...Object.fromEntries(['cap','goal','lim','max'].map(k=>[k,num($('e-'+k).value)||0]))}),i=S.accs.findIndex(a=>a.id===eid);
+ if(i<0)S.accs.push(o);else{o.demo=S.accs[i].demo;S.accs[i]=o}
+ if(i<0||isAll()&&scope().length<2)S.cur=o.id;save();$('edlg').close();draw();toast(t_('Cuenta guardada'))};
+function open(t){$('f-mkt').innerHTML=Object.keys(MK).map(k=>`<option value="${k}">${t_(k)}</option>`).join('');edit=t?.id||null;const n=new Date();market=t?.mkt||'Forex';mood=t?.mood||'';$('f-title').textContent=t_(t?'Editar operación':'Nueva operación');
+ $('f-acc').innerHTML=S.accs.map(a=>`<option value="${esc(a.id)}">${esc(nm(a))} (${a.cur})</option>`).join('');$('f-acc').value=t?.acc||scope()[0].id;$('f-accw').hidden=S.accs.length<2;
+ $('f-win').checked=!t||t.pnl>=0;$('f-loss').checked=!!t&&t.pnl<0;$('f-amt').value=t?inp(Math.abs(t.pnl))||'0':'';$('f-mkt').value=market;$('f-sym').value=t?.sym||'';$('f-long').checked=t?.dir!=='Venta';$('f-short').checked=t?.dir==='Venta';
+ $('f-date').value=t?.date||sel;$('f-time').value=t?t.time:sel===today()?pad(n.getHours())+':'+pad(n.getMinutes()):'';$('f-risk').value=inp(t?.risk);$('f-set').value=t?.setup||'';$('f-note').value=t?.note||'';
+ $('f-more').open=!!t&&!!(t.risk||t.setup||t.note||t.mood);$('f-del').hidden=!t;$('f-err').hidden=true;chips();$('dlg').showModal();$('dlg').scrollTop=0}
+$('form').onsubmit=e=>{e.preventDefault();const a=num($('f-amt').value),d=$('f-date').value,er=!Number.isFinite(a)?t_('Escribe el importe de la operación.'):!d?t_('Elige el día de cierre.'):'';$('f-err').textContent=er;$('f-err').hidden=!er;if(er){$(Number.isFinite(a)?'f-date':'f-amt').focus();return}
+ const o={id:edit||uid(),acc:$('f-acc').value,date:d,time:$('f-time').value,pnl:a?($('f-loss').checked?-a:a):0,mkt:market,sym:$('f-sym').value.trim().toUpperCase(),dir:$('f-short').checked?'Venta':'Compra',risk:num($('f-risk').value)||0,setup:$('f-set').value.trim(),mood,note:$('f-note').value.trim()};
+ const i=S.trades.findIndex(t=>t.id===edit);i<0?S.trades.push(o):S.trades[i]=o;if(!scope().some(a=>a.id===o.acc))S.cur=o.acc;sel=d;ym=d.slice(0,7);save();$('dlg').close();draw();toast(t_('Operación guardada'))};
+$('f-mkt').onchange=e=>{market=e.target.value;$('f-sym').value='';chips()};$('f-sym').oninput=chips;
+for(const d of['dlg','adlg','edlg'])$(d).onclick=e=>{if(e.target===$(d))$(d).close()};
+const A={tab:v=>{tab=v;arm=false;draw();scrollTo(0,0)},day:v=>{sel=v;draw();$('day').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},month:v=>{ym=v;view='m';pick();draw()},
+ go:v=>{const[y,m]=ym.split('-').map(Number),yr=tab==='cal'?view==='y':range==='y',d=new Date(y+(yr?+v:0),m-1+(yr?0:+v),1);ym=kd(d).slice(0,7);pick();draw()},
+ new:()=>open(),edit:v=>open(S.trades.find(t=>t.id===v)),close:()=>$('dlg').close(),sym:v=>{$('f-sym').value=v;chips()},mood:v=>{mood=mood===v?'':v;chips()},
+ del:()=>{const u=snap();S.trades=S.trades.filter(t=>t.id!==edit);save();$('dlg').close();draw();toast(t_('Operación eliminada'),u)},
+ accs,aclose:()=>$('adlg').close(),apick:v=>{S.cur=v;save();$('adlg').close();draw()},anew:()=>eopen(),aedit:v=>eopen(acc(v)),eclose:()=>$('edlg').close(),
+ adel:()=>{if(!earm){earm=true;$('e-del').textContent=t_('Pulsa otra vez: se borran también sus operaciones');return}const u=snap();S=clean({...S,accs:S.accs.filter(a=>a.id!==eid),trades:S.trades.filter(t=>t.acc!==eid)});save();$('edlg').close();draw();toast(t_('Cuenta eliminada'),u)},
+ wipe:()=>{const own=S.accs.filter(a=>!a.demo),ids=new Set(own.map(a=>a.id));S=clean({...S,accs:own.length?own:[mk({})],trades:S.trades.filter(t=>ids.has(t.acc))});sel=today();ym=sel.slice(0,7);save();draw();if(!own.length){eopen(S.accs[0]);$('e-h').textContent=t_('Configura tu primera cuenta')}},
+ all:()=>{if(!arm){arm=true;draw();return}const u=snap();arm=false;sel=today();ym=sel.slice(0,7);S=clean({lang:S.lang});save();draw();toast(t_('Datos borrados'),u)},
+ copy:async v=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"',x=v==='json'?JSON.stringify(S):['Cuenta','Divisa','Fecha','Hora','Mercado','Activo','Dirección','Resultado','Riesgo','Estrategia','Ejecución','Nota'].map(k=>t_(k)).join('\t')+'\n'+srt(S.trades).map(t=>[nm(acc(t.acc)),acc(t.acc).cur,t.date,t.time,t_(t.mkt),t.sym,t_(t.dir),inp(t.pnl)||'0',inp(t.risk),stp(t),t_(t.mood),q(t.note)].join('\t')).join('\n');try{await navigator.clipboard.writeText(x);toast(t_(v==='json'?'Copia lista: pégala en Notas':'Copiado: pégalo en Excel'))}catch(e){toast(t_('El navegador no ha permitido copiar'))}},
+ import:()=>{try{const o=JSON.parse($('imp').value);if(!Array.isArray(o.trades))throw 0;const u=snap();S=clean(o);statics();save();draw();toast(t_('Copia restaurada'),u)}catch(e){toast(t_('Ese texto no es una copia válida'))}}};
+function pick(){if(!sel.startsWith(ym)){const l=srt(TR().filter(t=>t.date.startsWith(ym)));sel=today().startsWith(ym)?today():l.at(-1)?.date||ym+'-01'}}
+document.onclick=e=>{const b=e.target.closest('[data-act]');if(b)A[b.dataset.act](b.dataset.v)};
+$('app').addEventListener('change',e=>{const t=e.target;if(t.name==='view'){view=t.value;draw()}else if(t.name==='range'){range=t.value;draw()}else if(t.id==='s-lang'){S.lang=t.value;save();statics();draw();$('s-lang').focus();toast(t_('Guardado'))}else if(t.id==='s-cur'){const l=scope(),al=isAll();for(const a of l)a.cur=t.value;if(al)S.cur='all:'+t.value;save();draw();toast(t_('Guardado'))}});
+$('app').addEventListener('input',e=>{if(e.target.id==='dnote'){const v=e.target.value;const k=S.cur+'|'+sel;v?S.notes[k]=v:delete S.notes[k];save()}});
+new ResizeObserver(()=>curve()).observe($('app'));
+statics();draw();
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+</script>
+</body>
+</html>
